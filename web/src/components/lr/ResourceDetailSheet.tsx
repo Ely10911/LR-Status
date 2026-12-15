@@ -249,6 +249,7 @@ export function ResourceDetailSheet({
                       {author.name}
                     </p>
                     <p className="ml-5 text-xs text-muted-foreground">
+                      {author.position ? `${author.position} · ` : ""}
                       {author.school}
                       {author.subOffice ? ` · ${author.subOffice}` : ""}
                     </p>

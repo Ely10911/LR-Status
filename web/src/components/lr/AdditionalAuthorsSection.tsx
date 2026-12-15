@@ -24,7 +24,7 @@ interface AdditionalAuthorsSectionProps {
  */
 export function AdditionalAuthorsSection({ authors, onChange }: AdditionalAuthorsSectionProps) {
   const addAuthor = () => {
-    onChange([...authors, { name: "", subOffice: "", school: "" }]);
+    onChange([...authors, { name: "", position: "", subOffice: "", school: "" }]);
   };
 
   const removeAuthor = (index: number) => {
@@ -86,6 +86,17 @@ export function AdditionalAuthorsSection({ authors, onChange }: AdditionalAuthor
                   value={author.name}
                   onChange={(e) => updateAuthor(index, { name: e.target.value })}
                   placeholder="e.g. Juan A. Dela Cruz"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">
+                  Position <span className="font-normal">(Optional)</span>
+                </Label>
+                <Input
+                  value={author.position || ""}
+                  onChange={(e) => updateAuthor(index, { position: e.target.value })}
+                  placeholder="e.g. Master Teacher I"
                 />
               </div>
 

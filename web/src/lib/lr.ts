@@ -56,6 +56,7 @@ export type ResourceType =
 /** A co-author credited on the resource, with their own office affiliation. */
 export interface AdditionalAuthor {
   name: string;
+  position?: string;
   subOffice: string;
   school: string;
 }
