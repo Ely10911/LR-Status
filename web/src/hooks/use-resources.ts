@@ -30,6 +30,20 @@ export interface NewResourceInput {
   division: string;
   school: string;
   subOffice: string;
+  /** Short description of the resource content. */
+  description?: string;
+  /** Learning competency the resource addresses. */
+  learningCompetency?: string;
+  /** MELC reference (optional). */
+  melc?: string;
+  /** Number of pages, for print materials (optional). */
+  numberOfPages?: string;
+  /** Playback duration, for video lessons (optional). */
+  duration?: string;
+  /** Link to the learning resource file. */
+  resourceLink?: string;
+  /** Link to the supporting documents. */
+  supportingDocsLink?: string;
 }
 
 export interface EditResourceInput {
@@ -45,6 +59,13 @@ export interface EditResourceInput {
   additionalAuthors?: AdditionalAuthor[];
   school: string;
   subOffice: string;
+  description?: string;
+  learningCompetency?: string;
+  melc?: string;
+  numberOfPages?: string;
+  duration?: string;
+  resourceLink?: string;
+  supportingDocsLink?: string;
 }
 
 /** Row shape from the Supabase learning_resources table. */
@@ -67,6 +88,13 @@ interface ResourceRow {
   date_submitted: string;
   status: string;
   checking_items: ChecklistItem[] | null;
+  lr_description: string | null;
+  learning_competency: string | null;
+  melc: string | null;
+  number_of_pages: string | null;
+  duration: string | null;
+  resource_link: string | null;
+  supporting_documents_link: string | null;
 }
 
 interface HistoryRow {
@@ -98,6 +126,13 @@ function mapRowToResource(row: ResourceRow, history: HistoryRow[]): LearningReso
     dateSubmitted: row.date_submitted,
     status: row.status as LRStatus,
     checklistItems: normalizeChecklist(row.checking_items),
+    description: row.lr_description ?? undefined,
+    learningCompetency: row.learning_competency ?? undefined,
+    melc: row.melc ?? undefined,
+    numberOfPages: row.number_of_pages ?? undefined,
+    duration: row.duration ?? undefined,
+    resourceLink: row.resource_link ?? undefined,
+    supportingDocsLink: row.supporting_documents_link ?? undefined,
     history: history.map((h): StatusEvent => ({
       status: h.status as LRStatus,
       date: h.date,
@@ -105,6 +140,67 @@ function mapRowToResource(row: ResourceRow, history: HistoryRow[]): LearningReso
       checklistItems: h.checking_items ?? null,
     })),
   };
+}
+
+/**
+ * Submission-detail columns added by
+ * backend/migrations/add-submission-details.sql. Inserts and updates are
+ * retried without them when the migration has not been applied yet, so a
+ * pending migration never blocks a submission.
+ */
+const DETAIL_COLUMNS = [
+  "lr_description",
+  "learning_competency",
+  "melc",
+  "number_of_pages",
+  "duration",
+  "resource_link",
+  "supporting_documents_link",
+] as const;
+
+function stripDetailColumns(
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  const copy = { ...payload };
+  for (const key of DETAIL_COLUMNS) delete copy[key];
+  return copy;
+}
+
+/** Insert a resource row, falling back when the detail columns are missing. */
+async function insertResourceRow(payload: Record<string, unknown>) {
+  const { data, error } = await supabase
+    .from("learning_resources")
+    .insert(payload)
+    .select()
+    .single();
+  if (!error) return { data, error: null };
+  console.error(
+    "Resource insert failed, retrying without submission-detail columns",
+    error,
+  );
+  const retry = await supabase
+    .from("learning_resources")
+    .insert(stripDetailColumns(payload))
+    .select()
+    .single();
+  return retry;
+}
+
+/** Update a resource row, falling back when the detail columns are missing. */
+async function updateResourceRow(id: string, payload: Record<string, unknown>) {
+  const { error } = await supabase
+    .from("learning_resources")
+    .update(payload)
+    .eq("id", id);
+  if (!error) return;
+  console.error(
+    "Resource update failed, retrying without submission-detail columns",
+    error,
+  );
+  await supabase
+    .from("learning_resources")
+    .update(stripDetailColumns(payload))
+    .eq("id", id);
 }
 
 /** Ensure checklist items have all keys and correct labels. */
@@ -404,6 +500,13 @@ export function useResources() {
           date_submitted: created.dateSubmitted,
           status: created.status,
           checking_items: created.checklistItems,
+          lr_description: created.description ?? null,
+          learning_competency: created.learningCompetency ?? null,
+          melc: created.melc ?? null,
+          number_of_pages: created.numberOfPages ?? null,
+          duration: created.duration ?? null,
+          resource_link: created.resourceLink ?? null,
+          supporting_documents_link: created.supportingDocsLink ?? null,
         })
         .select()
         .single();
@@ -562,6 +665,13 @@ export function useResources() {
               week: input.week,
               developer: input.developer,
               position: input.position,
+              description: input.description,
+              learningCompetency: input.learningCompetency,
+              melc: input.melc,
+              numberOfPages: input.numberOfPages,
+              duration: input.duration,
+              resourceLink: input.resourceLink,
+              supportingDocsLink: input.supportingDocsLink,
               school: input.school,
               subOffice: input.subOffice,
             }
@@ -571,9 +681,7 @@ export function useResources() {
 
     // Sync to Supabase
     (async () => {
-      await supabase
-        .from("learning_resources")
-        .update({
+      await updateResourceRow(id, {
           title: input.title,
           code: input.code,
           resource_type: input.resourceType,
@@ -586,9 +694,15 @@ export function useResources() {
           additional_authors: input.additionalAuthors ?? [],
           school: input.school,
           sub_office: input.subOffice,
+          lr_description: input.description ?? null,
+          learning_competency: input.learningCompetency ?? null,
+          melc: input.melc ?? null,
+          number_of_pages: input.numberOfPages ?? null,
+          duration: input.duration ?? null,
+          resource_link: input.resourceLink ?? null,
+          supporting_documents_link: input.supportingDocsLink ?? null,
           updated_at: now,
-        })
-        .eq("id", id);
+      });
     })();
   }, []);
 
@@ -613,6 +727,13 @@ export function useResources() {
               developer: input.developer,
               position: input.position,
               additionalAuthors: input.additionalAuthors ?? resource.additionalAuthors,
+              description: input.description,
+              learningCompetency: input.learningCompetency,
+              melc: input.melc,
+              numberOfPages: input.numberOfPages,
+              duration: input.duration,
+              resourceLink: input.resourceLink,
+              supportingDocsLink: input.supportingDocsLink,
               school: input.school,
               subOffice: input.subOffice,
               status: "submitted" as const,
@@ -629,25 +750,29 @@ export function useResources() {
 
     // Sync to Supabase
     withMutation(mutating, dataEpoch, setResources, async () => {
-      await supabase
-        .from("learning_resources")
-        .update({
-          title: input.title,
-          resource_type: input.resourceType,
-          learning_area: input.learningArea,
-          grade_level: input.gradeLevel,
-          quarter: input.quarter,
-          week: input.week,
-          developer: input.developer,
-          position: input.position,
-          additional_authors: input.additionalAuthors ?? [],
-          school: input.school,
-          sub_office: input.subOffice,
-          status: "submitted",
-          checking_items: createEmptyChecklist(),
-          updated_at: now,
-        })
-        .eq("id", id);
+      await updateResourceRow(id, {
+        title: input.title,
+        resource_type: input.resourceType,
+        learning_area: input.learningArea,
+        grade_level: input.gradeLevel,
+        quarter: input.quarter,
+        week: input.week,
+        developer: input.developer,
+        position: input.position,
+        additional_authors: input.additionalAuthors ?? [],
+        school: input.school,
+        sub_office: input.subOffice,
+        lr_description: input.description ?? null,
+        learning_competency: input.learningCompetency ?? null,
+        melc: input.melc ?? null,
+        number_of_pages: input.numberOfPages ?? null,
+        duration: input.duration ?? null,
+        resource_link: input.resourceLink ?? null,
+        supporting_documents_link: input.supportingDocsLink ?? null,
+        status: "submitted",
+        checking_items: createEmptyChecklist(),
+        updated_at: now,
+      });
       await insertHistoryRetry({
         resource_id: id,
         status: "submitted",

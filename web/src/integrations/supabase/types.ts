@@ -24,6 +24,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           id: string
           updated_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           slip_number: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           cert_date: string
           cert_email?: string | null
@@ -108,21 +110,29 @@ export type Database = {
           date_submitted: string
           developer: string
           division: string
+          duration: string | null
           evaluation_phase: string | null
           grade_level: string
           id: string
           learning_area: string
+          learning_competency: string | null
+          lr_description: string | null
+          melc: string | null
+          number_of_pages: string | null
           position: string | null
           quarter: string
+          resource_link: string | null
           resource_type: string
           school: string
           status: string
           sub_office: string
           submitted_by_email: string | null
+          supporting_documents_link: string | null
           title: string
           updated_at: string
           week: string | null
         }
+        ComputedFields: never
         Insert: {
           additional_authors?: Json | null
           checking_items?: Json | null
@@ -131,17 +141,24 @@ export type Database = {
           date_submitted?: string
           developer: string
           division?: string
+          duration?: string | null
           evaluation_phase?: string | null
           grade_level: string
           id?: string
           learning_area: string
+          learning_competency?: string | null
+          lr_description?: string | null
+          melc?: string | null
+          number_of_pages?: string | null
           position?: string | null
           quarter: string
+          resource_link?: string | null
           resource_type: string
           school?: string
           status?: string
           sub_office?: string
           submitted_by_email?: string | null
+          supporting_documents_link?: string | null
           title: string
           updated_at?: string
           week?: string | null
@@ -154,17 +171,24 @@ export type Database = {
           date_submitted?: string
           developer?: string
           division?: string
+          duration?: string | null
           evaluation_phase?: string | null
           grade_level?: string
           id?: string
           learning_area?: string
+          learning_competency?: string | null
+          lr_description?: string | null
+          melc?: string | null
+          number_of_pages?: string | null
           position?: string | null
           quarter?: string
+          resource_link?: string | null
           resource_type?: string
           school?: string
           status?: string
           sub_office?: string
           submitted_by_email?: string | null
+          supporting_documents_link?: string | null
           title?: string
           updated_at?: string
           week?: string | null
@@ -185,6 +209,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           audience: string
           created_at?: string
@@ -224,6 +249,7 @@ export type Database = {
           resource_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           checking_items?: Json | null
           created_at?: string
@@ -264,6 +290,7 @@ export type Database = {
           school: string
           sub_office: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -292,6 +319,7 @@ export type Database = {
           name: string
           visited_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string

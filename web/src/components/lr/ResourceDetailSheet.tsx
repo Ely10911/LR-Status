@@ -7,6 +7,9 @@ import {
   CheckCircle2,
   Circle,
   ClipboardCheck,
+  Clock,
+  ExternalLink,
+  FileText,
   GraduationCap,
   ListChecks,
   MessageSquarePlus,
@@ -255,6 +258,81 @@ export function ResourceDetailSheet({
             </div>
           )}
         </div>
+
+        {/* Submission details: description, competency, MELC, pages / duration, links */}
+        {(resource.description ||
+          resource.learningCompetency ||
+          resource.melc ||
+          resource.numberOfPages ||
+          resource.duration ||
+          resource.resourceLink ||
+          resource.supportingDocsLink) && (
+          <div className="mt-3 space-y-2.5 rounded-lg border bg-muted/40 p-3 text-sm">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Submission Details
+            </p>
+            {resource.description && (
+              <div>
+                <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                  <FileText className="h-3.5 w-3.5" /> LR Description
+                </p>
+                <p className="mt-0.5 whitespace-pre-line">{resource.description}</p>
+              </div>
+            )}
+            {resource.learningCompetency && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Learning Competency</p>
+                <p className="mt-0.5 whitespace-pre-line">{resource.learningCompetency}</p>
+              </div>
+            )}
+            {resource.melc && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">MELC</p>
+                <p className="mt-0.5">{resource.melc}</p>
+              </div>
+            )}
+            {(resource.numberOfPages || resource.duration) && (
+              <p className="flex items-center gap-1.5 text-muted-foreground">
+                {resource.numberOfPages && (
+                  <span className="flex items-center gap-1">
+                    <FileText className="h-3.5 w-3.5" /> {resource.numberOfPages} pages
+                  </span>
+                )}
+                {resource.duration && (
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> {resource.duration}
+                  </span>
+                )}
+              </p>
+            )}
+            {(resource.resourceLink || resource.supportingDocsLink) && (
+              <div className="space-y-1 border-t pt-2">
+                {resource.resourceLink && (
+                  <a
+                    href={resource.resourceLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    Learning Resource
+                  </a>
+                )}
+                {resource.supportingDocsLink && (
+                  <a
+                    href={resource.supportingDocsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    Supporting Documents
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Checklist Section — shown when status is for-checking */}
         {resource.status === "for-checking" && (

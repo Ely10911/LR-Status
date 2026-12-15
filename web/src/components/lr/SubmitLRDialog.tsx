@@ -31,6 +31,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AdditionalAuthorsSection } from "@/components/lr/AdditionalAuthorsSection";
+import {
+  submissionDetailsShape,
+  SubmissionDetailsFields,
+} from "@/components/lr/SubmissionDetailsFields";
 import { useAuth } from "@/hooks/use-auth";
 import type { NewResourceInput } from "@/hooks/use-resources";
 import {
@@ -66,6 +70,7 @@ const formSchema = z.object({
   position: z.string().min(1, "Select a position."),
   subOffice: z.string().min(1, "Select a sub-office."),
   school: z.string().min(1, "Select a school."),
+  ...submissionDetailsShape,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -102,6 +107,13 @@ export function SubmitLRDialog({ open, onOpenChange, onSubmit, existingResources
       position: "",
       school: "",
       subOffice: "",
+      description: "",
+      learningCompetency: "",
+      melc: "",
+      numberOfPages: "",
+      duration: "",
+      resourceLink: "",
+      supportingDocsLink: "",
     },
   });
 
@@ -162,6 +174,13 @@ export function SubmitLRDialog({ open, onOpenChange, onSubmit, existingResources
       division: SDO_BATANGAS,
       school: values.school,
       subOffice: values.subOffice,
+      description: values.description,
+      learningCompetency: values.learningCompetency,
+      melc: values.melc || undefined,
+      numberOfPages: values.numberOfPages || undefined,
+      duration: values.duration || undefined,
+      resourceLink: values.resourceLink,
+      supportingDocsLink: values.supportingDocsLink,
     });
     toast.success("Learning resource details submitted", {
       description: "Please upload your resource files using the form link provided.",
@@ -456,6 +475,9 @@ export function SubmitLRDialog({ open, onOpenChange, onSubmit, existingResources
                 );
               }}
             />
+
+            {/* LR Description, Learning Competency, MELC, page count / duration, links */}
+            <SubmissionDetailsFields form={form} />
 
             <div className="rounded-lg border bg-muted/40 p-3">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

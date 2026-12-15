@@ -6,6 +6,10 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { AdditionalAuthorsSection } from "@/components/lr/AdditionalAuthorsSection";
+import {
+  submissionDetailsShape,
+  SubmissionDetailsFields,
+} from "@/components/lr/SubmissionDetailsFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -64,6 +68,7 @@ const formSchema = z.object({
   position: z.string().min(1, "Select a position."),
   subOffice: z.string().min(1, "Select a sub-office."),
   school: z.string().min(1, "Select a school."),
+  ...submissionDetailsShape,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -93,6 +98,13 @@ export function AddResourceDialog({ open, onOpenChange, onSubmit, existingResour
       position: "",
       school: "",
       subOffice: "",
+      description: "",
+      learningCompetency: "",
+      melc: "",
+      numberOfPages: "",
+      duration: "",
+      resourceLink: "",
+      supportingDocsLink: "",
     },
   });
 
@@ -137,6 +149,13 @@ export function AddResourceDialog({ open, onOpenChange, onSubmit, existingResour
       division: SDO_BATANGAS,
       school: values.school,
       subOffice: values.subOffice,
+      description: values.description,
+      learningCompetency: values.learningCompetency,
+      melc: values.melc || undefined,
+      numberOfPages: values.numberOfPages || undefined,
+      duration: values.duration || undefined,
+      resourceLink: values.resourceLink,
+      supportingDocsLink: values.supportingDocsLink,
     });
     toast.success("Learning resource logged", {
       description: `Status set to Submitted — SDO Batangas. Track its progress from the table.`,
@@ -402,6 +421,9 @@ export function AddResourceDialog({ open, onOpenChange, onSubmit, existingResour
                 );
               }}
             />
+
+            {/* LR Description, Learning Competency, MELC, page count / duration, links */}
+            <SubmissionDetailsFields form={form} />
 
             {/* Duplicate entry notice */}
             {duplicateError && (

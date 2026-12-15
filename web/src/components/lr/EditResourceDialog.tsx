@@ -6,6 +6,10 @@ import { z } from "zod";
 import { UploadCloud } from "lucide-react";
 
 import { AdditionalAuthorsSection } from "@/components/lr/AdditionalAuthorsSection";
+import {
+  submissionDetailsShape,
+  SubmissionDetailsFields,
+} from "@/components/lr/SubmissionDetailsFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -61,6 +65,7 @@ const formSchema = z.object({
   position: z.string().min(1, "Select a position."),
   subOffice: z.string().min(1, "Select a sub-office."),
   school: z.string().min(1, "Select a school."),
+  ...submissionDetailsShape,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -98,6 +103,13 @@ export function EditResourceDialog({
       position: "",
       school: "",
       subOffice: "",
+      description: "",
+      learningCompetency: "",
+      melc: "",
+      numberOfPages: "",
+      duration: "",
+      resourceLink: "",
+      supportingDocsLink: "",
     },
   });
 
@@ -115,6 +127,13 @@ export function EditResourceDialog({
         position: resource.position,
         school: resource.school,
         subOffice: resource.subOffice,
+        description: resource.description ?? "",
+        learningCompetency: resource.learningCompetency ?? "",
+        melc: resource.melc ?? "",
+        numberOfPages: resource.numberOfPages ?? "",
+        duration: resource.duration ?? "",
+        resourceLink: resource.resourceLink ?? "",
+        supportingDocsLink: resource.supportingDocsLink ?? "",
       });
       setAdditionalAuthors(resource.additionalAuthors ?? []);
     }
@@ -142,6 +161,13 @@ export function EditResourceDialog({
       additionalAuthors: additionalAuthors.filter((a) => a.name.trim().length > 0),
       school: values.school,
       subOffice: values.subOffice,
+      description: values.description,
+      learningCompetency: values.learningCompetency,
+      melc: values.melc || undefined,
+      numberOfPages: values.numberOfPages || undefined,
+      duration: values.duration || undefined,
+      resourceLink: values.resourceLink,
+      supportingDocsLink: values.supportingDocsLink,
     });
     toast.success(resubmitMode ? "Resource resubmitted" : "Resource details updated", {
       description: resubmitMode
@@ -468,6 +494,9 @@ export function EditResourceDialog({
                 );
               }}
             />
+
+            {/* LR Description, Learning Competency, MELC, page count / duration, links */}
+            <SubmissionDetailsFields form={form} />
 
             <DialogFooter className="pt-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

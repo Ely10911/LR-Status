@@ -87,6 +87,20 @@ export interface LearningResource {
   /** Checklist items tracked during the For Checking phase. */
   checklistItems: ChecklistItem[];
   history: StatusEvent[];
+  /** Short description of the resource content. */
+  description?: string;
+  /** Learning competency the resource addresses. */
+  learningCompetency?: string;
+  /** MELC reference (optional). */
+  melc?: string;
+  /** Number of pages, for print materials (optional). */
+  numberOfPages?: string;
+  /** Playback duration, for video lessons (optional). */
+  duration?: string;
+  /** Link to the learning resource file. */
+  resourceLink?: string;
+  /** Link to the supporting documents. */
+  supportingDocsLink?: string;
 }
 
 interface StatusConfig {
@@ -216,6 +230,16 @@ export const STATUS_TRANSITIONS: Record<LRStatus, LRStatus[]> = {
   published: [],
   disapproved: ["for-checking"],
 };
+
+/** Resource types considered print materials — the page-count field applies. */
+export const PRINT_RESOURCE_TYPES: ResourceType[] = [
+  "Self-Learning Module",
+  "Activity Sheet",
+  "Lesson Exemplar",
+  "Storybook",
+  "Kasaysayan",
+  "Strategic Intervention Materials (SIMs)",
+];
 
 export const RESOURCE_TYPES: ResourceType[] = [
   "Self-Learning Module",
